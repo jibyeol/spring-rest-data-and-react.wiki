@@ -5,6 +5,8 @@
 * H2
 * Lombok
 
+***
+
 * Java8
 * Maven
 * Spring Boot
@@ -19,3 +21,7 @@ Spring Data REST 기반 애플리케이션의 핵심은 Domain 객체이다.
 4. 모든 Bean이 생성되고 등록된 뒤에 실행된다.
 
 cURL로 호출해보면 HAL-formatted JSON(http://stateless.co/hal_specification.html) 형태로 결과를 얻을 수 있다.
+
+* _links : 사용가능한 link 모음
+* employees : EmployeeRepository 인터페이스에 의해 정의된 오브젝트의 집합 루트를 가리킨다.
+* profile : IANA 표준 관계이며 전체 서비스에 대한 검색가능한 메타데이터이다. - 나중에 설명

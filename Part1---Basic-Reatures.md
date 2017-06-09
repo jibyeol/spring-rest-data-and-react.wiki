@@ -14,7 +14,7 @@
 
 Spring Data REST 기반 애플리케이션의 핵심은 Domain 객체이다.
 
-### CommandLineRunner
+**commandLineRunner**
 1. SpringApplication이 시작될 때 필요한 특정한 코드들을 동작시킬 수 있다.
 2. 해당 인터페이스를 구현한 run() 메소드가 호출될 것이다.
 3. @Component 애노테이션을 붙여서 @SpringBootApplication에서 자동으로 동작시킬 수 있게한다.
@@ -127,3 +127,27 @@ $ curl -X POST localhost:8080/api/employees -d "{\"firstName\": \"Bilbo\", \"las
 * rest.js
 
 JavaScript 변경사항을 자동으로 보고싶으면 `npm run-script watch`를 실행하여 webpack을 watch mode로 전환하면 소스 편집할때 bundle.js가 자동으로 생성된다.
+
+```
+// src/main/js/app.js - App component
+class App extends React.Component { // React component를 만듦
+
+	constructor(props) {
+		super(props);
+		this.state = {employees: []};
+	}
+
+	componentDidMount() { // React가 DOM에서 구성요소를 렌더링한 후에 호출되는 API
+		client({method: 'GET', path: '/api/employees'}).done(response => {
+			this.setState({employees: response.entity._embedded.employees});
+		});
+	}
+
+	render() { // 화면에 구성요소를 "draw" 하는 API
+		return (
+			<EmployeeList employees={this.state.employees}/>
+		)
+	}
+}
+```
+React에서 대문자는 구성요소의 이름 지정 규칙이다.

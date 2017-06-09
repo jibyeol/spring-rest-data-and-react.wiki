@@ -1,3 +1,7 @@
+* Rest API : Representational State Transfer (표현 상태 전이)
+  * 리소스(사용자), 메서드(HTTP POST), 메세지(이름이 Terry인 사용자)
+  * [Rest API 개념](http://bcho.tistory.com/953)
+
 ## Step 0 - Setting up your environment
 * Rest Repositories
 * Thymeleaf
@@ -154,8 +158,8 @@ React에서 대문자는 구성요소의 이름 지정 규칙이다.
 * App 컴포넌트에서 employees의 배열은 String Data REST backend에서 가져와 component의 state에 저장된다.
 * React 컴포넌트는 state와 properties타입의 데이터를 갖는다.
 ** State는 컴포넌트 자신을 제어하는 데이터이다. state를 읽고싶으면 this.state를 사용하면 되고, 업데이터하고 싶으면 this.setState()를 하면 된다. this.setState()를 호출할 때마다 React는 state를 업데이터하고 이전 state와 새로운 state의 차이를 계산하고 바뀐것을 페이지의 DOM에 적용한다. - 빠르고 효율적으로 UI를 업데이트할 수 있다.
-** 생성자에서 모든 속성이 비어있는 상태를 초기화한다. 그리고 componentDidMount를 사용하여 데이터를 조회한다.
-** Properties는 컴포넌트에 전달되는 데잍터를 포함한다. 변경되지 않는 고정된 값이며 이를 설정하려면 새로운 컴포넌트를 생성할때 지정하면 된다.
+  * 생성자에서 모든 속성이 비어있는 상태를 초기화한다. 그리고 componentDidMount를 사용하여 데이터를 조회한다.
+  * Properties는 컴포넌트에 전달되는 데잍터를 포함한다. 변경되지 않는 고정된 값이며 이를 설정하려면 새로운 컴포넌트를 생성할때 지정하면 된다.
 
 * 함수는 clinet, rest.js의 인스턴스를 통해서 데이터를 로드한다. /api/employees에서 검색을 완료하면 done() 내부의 함수를 호출하고 HAL 문서를 기반으로 상태를 설정한다. `curl /api/employees`의 구조를 이전에 기억하고 어떠헥 매핑되는지 볼 수 있다.
 * state가 update될 때, render()함수는 프래임워크에의해 호출된다. employee의 state 데이터는 입력 매개변수로 <EmployeeList /> React 컴포넌트를 만드는데 포함된다.

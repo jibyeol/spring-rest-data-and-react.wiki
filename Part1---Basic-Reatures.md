@@ -157,7 +157,7 @@ class App extends React.Component { // React component를 만듦
 React에서 대문자는 구성요소의 이름 지정 규칙이다.
 * App 컴포넌트에서 employees의 배열은 String Data REST backend에서 가져와 component의 state에 저장된다.
 * React 컴포넌트는 state와 properties타입의 데이터를 갖는다.
-** State는 컴포넌트 자신을 제어하는 데이터이다. state를 읽고싶으면 this.state를 사용하면 되고, 업데이터하고 싶으면 this.setState()를 하면 된다. this.setState()를 호출할 때마다 React는 state를 업데이터하고 이전 state와 새로운 state의 차이를 계산하고 바뀐것을 페이지의 DOM에 적용한다. - 빠르고 효율적으로 UI를 업데이트할 수 있다.
+  * State는 컴포넌트 자신을 제어하는 데이터이다. state를 읽고싶으면 this.state를 사용하면 되고, 업데이터하고 싶으면 this.setState()를 하면 된다. this.setState()를 호출할 때마다 React는 state를 업데이터하고 이전 state와 새로운 state의 차이를 계산하고 바뀐것을 페이지의 DOM에 적용한다. - 빠르고 효율적으로 UI를 업데이트할 수 있다.
   * 생성자에서 모든 속성이 비어있는 상태를 초기화한다. 그리고 componentDidMount를 사용하여 데이터를 조회한다.
   * Properties는 컴포넌트에 전달되는 데잍터를 포함한다. 변경되지 않는 고정된 값이며 이를 설정하려면 새로운 컴포넌트를 생성할때 지정하면 된다.
 

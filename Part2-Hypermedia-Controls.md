@@ -138,3 +138,30 @@ array of relationships(세번째 인수)는 ["employees"]처럼 간단할 수 �
 
 ### Grabbing JSON Schema metadata
 크기기반 쿼리를 사용하여 employees를 navigating한 후, employeeCollection을 손쉽게 사용할 수 있다. 앞에서, 우리는 호출하여 <EmployeeList /> 내에 표시했다. 오늘, /api/profile/employees/에 있는 JSON 스키마 메타 데이터를 가져오기위해 다른 호출을 수행한다.
+```
+$ curl http://localhost:8080/api/profile/employees -H "Accept:application/schema+json"
+{
+  "title" : "Employee",
+  "properties" : {
+    "firstName" : {
+      "title" : "First name",
+      "readOnly" : false,
+      "type" : "string"
+    },
+    "lastName" : {
+      "title" : "Last name",
+      "readOnly" : false,
+      "type" : "string"
+    },
+    "description" : {
+      "title" : "Description",
+      "readOnly" : false,
+      "type" : "string"
+    }
+  },
+  "definitions" : { },
+  "type" : "object",
+  "$schema" : "http://json-schema.org/draft-04/schema#"
+}
+```
+/profile/employees에 있는 메타데이터의 기본 양식은 ALPS(Application-Level Profile Semantics - [Link](http://alps.io/))이다.

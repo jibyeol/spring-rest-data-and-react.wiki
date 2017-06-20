@@ -165,3 +165,101 @@ $ curl http://localhost:8080/api/profile/employees -H "Accept:application/schema
 }
 ```
 /profile/employees에 있는 메타데이터의 기본 양식은 ALPS(Application-Level Profile Semantics - [Link](http://alps.io/))이다.
+
+이 정보를 '<App />' 컴포넌트에 캡처하면 나중에 입력 양식을 작성할 때 이 정보를 잘 활용할 수 있다.
+
+### Creating new records
+이 메타데이터를 사용하여 UI에 몇 가지 추가 컨트롤을 추가할 수 있다. 새로운 React 구성 요소인 <CreateDialog />를 만들자
+```
+class CreateDialog extends React.Component {
+	constructor(props) {
+		super(props);
+		this.handleSubmit = this.handleSubmit.bind(this);
+	}
+	
+	handleSubmit(e) {
+		e.preventDefault();
+		var newEmployee = {};
+		this.props.attributes.forEach(attribute => {
+			newEmployee[attribute] = ReactDOM.findDOMNode(this.refs[attribute]).value.trim();
+		});
+		this.props.onCreate(newEmployee);
+		
+		// clear out the dialog's inputs
+		this.props.attributes.forEach(attribute => {
+			ReactDOM.findDOMNode(this.refs[attribute]).value = '';
+		});
+		
+		// Navigate away from the dialog to hide it.
+		window.location = "#";
+	}
+	
+	render() {
+		var inputs = this.props.attributes.map(attribute => 
+			<p key={attribute}>
+				<input type="text" placeholder={attribute} ref={attribute} className="field" />
+			</p>
+		);
+		
+		return (
+				<div>
+					<a href="#createEmployee">Create</a>
+					
+					<div id="createEmployee" className="modalDialog">
+						<div>
+							<a href="#" title="Close" className="close">X</a>
+							<h2>Create new employee</h2>
+							<form>
+								{inputs}
+								<button onClick={this.handleSubmit}>Create</button>
+							</form>
+						</div>
+					</div>
+				</div>
+		);
+	}
+}
+```
+이 구성요소에는 handleSubmit() 함수와 예상되는 render() 함수가 있다.
+
+### Rendering
+위 코드는 attributes 속성에 있는 JSON 스키마 데이터를 매핑하고 이를 <p><input></p> 요소의 배열로 변환한다.
+
+* key : React가 여러 자식 노드를 구별하기위한 것
+* 간단한 텍스트 기반 입력 필드
+* placeholder : 필드가 있는 사용자를 표시할 수 있는 위치
+* name 필드는 필수가 아니다. React를 사용하면 ref는 특정 DOM 노드를 가져오는 매커니즘이다.
+
+`<div id="createEmployee">` 안에는 입력 필드의 동적 목록이 삽입된 후 생성 단추가 입력되는 form이 있다. 이 버튼에는 `onClick={this.handleSubmit}` 이벤트 핸들러가 있다. 이것은 이벤트 핸들러를 등록하는 실제 방법이다.
+
+React는 모든 DOM 요소에 이벤트 핸들러를 생성하지 않는다. 대신 더 효율적인 솔루션을 제공한다. 즉, 인프라를 관리할 필요가 없고 기능 코드를 작성하는데 집중할 수 있다.
+
+### Handling user input
+handleSubmit() 함수는 먼저 이벤트가 계층 구조 위로 bubbling?하는 것을 중지한다. 그리고 동일한 JSON Schema attribute 속성을 사용하여 `React.findDOMNode(this.refs[attribute])`를 사용하여 각 `<input>`을 찾는다.
+
+그리고 모든 입력을 반복하여 newEmployee 객체를 작성한 후 새로운 employee를 onCreate()에 대한 콜백으로 호출한다. 이 함수는 App.onCreate의 위쪽에 있으며 React 컴포넌트에 다른 속성으로 제공된다.
+
+```
+	onCreate(newEmployee) {
+		follow(client, root, ['employees']).then(employeeCollection => {
+			return client({
+				method : 'POST',
+				path : employeeCollection.entity._links.self.href,
+				entity : newEmployee,
+				headers : {'Content-Type' : 'application/json'}
+			});
+		}).then(response => {
+			return follow(client, root, [
+				{rel : 'employees', params : {'size' : this.state.pageSize}}
+			]);
+		}).done(response => {
+			if(typeof response.entity._links.last != 'undefined'){
+				this.onNavigate(response.entity._links.last.href);
+			} else {
+				this.onNavigate(response.entity._links.self.href);
+			}
+		});
+	}
+```
+
+다시 follow() 함수를 사용하여 POST 작업이 수행되는 employee resource으로 이동한다. 이 경우 매개변수를 적용할 필요가 없어서 문자열 기반의 rel 배열이 좋다. 이때 POST 호출이 리턴되고 then() 절이 POST 결과를 처리할 수 있다.

@@ -263,3 +263,42 @@ handleSubmit() 함수는 먼저 이벤트가 계층 구조 위로 bubbling?하�
 ```
 
 다시 follow() 함수를 사용하여 POST 작업이 수행되는 employee resource으로 이동한다. 이 경우 매개변수를 적용할 필요가 없어서 문자열 기반의 rel 배열이 좋다. 이때 POST 호출이 리턴되고 then() 절이 POST 결과를 처리할 수 있다.
+
+새 레코드는 맨 마지막에 추가된다. 새로운 employee 기록이 현재 페이지에 있지 않을 것으로 예상하는 것이 좋고 이를 처리하려면 동일 페이지 크기가 적용된 새로운 데이터를 가져와야한다. 이것은 done()에서 처리한다.
+
+사용자가 새로 추가된 employee를 확인하게 하려면 hypermedia controls을 사용하여 마지막 항목을 탐색할 수 있다.
+
+Promises([Link](https://promisesaplus.com/))기반 API를 처음사용하는가?
+Promises는 비동기작업(asynchronous operations)을 시작한 다음 작업이 완료될 때 응답하는 기능을 등록하는 방법이다. Promises는 'Callback hell'을 피하기 위해 함께 연결되도록 설계했다.
+```
+when.promis(async_func_call())
+	.then(function (results){
+		/* async_func_call의 결과를 처리 */
+	})
+	.then(function (more_results){
+		/* 이전 then() return 값 처리 */
+	})
+	.done(function (yet_more){
+		/* 이전 then()을 처리하고 마무리 */
+	});
+```
+[Promises의 더 자세한 설명](http://know.cujojs.com/tutorials/promises/consuming-promises)
+
+Promises로 기억해야할 점은 then()함수가 다른 Promise든 상관없이 무언가를 반환해야한다. done() 함수는 아무것도 반환하지 않으며 그 뒤에 아무것도 연결하지 않는다. rest.js의 나머지 인스턴스인 client와 follow함수는 promises를 반환한다.
+
+### Paging through data
+
+**Creating new records** 섹션에서는 페이지 컨트롤을 사용하여 마지막 페이지로 이동했다. UI에 동적으로 적용하고 사용자가 원하는대로 탐색할 수 있게 사용 가능한 탐색 링크를 기반으로 컨트롤을 동적으로 조정하는 것이 좋다.
+
+```
+	onNavigate(navUri) {
+		client({method:'GET', path:navUri}).done(employeeCollection => {
+			this.setState({
+				employees : employeeCollection.entity._embedded.employees,
+				attributes : this.state.attributes,
+				pageSize : this.state.pageSize,
+				links : employeeCollection.entity._links
+			});
+		});
+	}
+```

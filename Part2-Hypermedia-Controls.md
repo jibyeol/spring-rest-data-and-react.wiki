@@ -449,3 +449,13 @@ Hypermedia가 실제로 빛나는 방식을 보는 한 가지 방법은 페이�
 이것은 이벤트가 bubbling up하는 것을 중지한다. 다음 `<input>`의 `ref` 속성을 사용하여 `React`의 `findDOMNode()` 도우미 함수를 통해 DOM 노드를 찾고 해당 값을 추출한다. 입력이 숫자인지 확인하고, 숫자이면 콜백함수를 호출하여 App React 컴포넌트에 새로운 페이지 크기를 보낸다. 숫자가 아닌경우 입력한 문자가 입력에서 제거된다.
 
 ### APP은 `updatePageSize()`를 얻을 때 무엇을 하는가?
+
+```
+	updatePageSize(pageSize) {
+		if(pageSize !== this.state.pageSize) {
+			this.loadFromServer(pageSize);
+		}
+	}
+```
+
+새로운 페이지 크기로 인해 모든 탐색 링크가 변경되므로 데이터를 다시 시작하고 처음부터 시작하는 것이 가장 좋다.

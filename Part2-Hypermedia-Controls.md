@@ -409,3 +409,43 @@ class Employee extends React.Component {
 ```
 테이블 tr의 마지막에 Delete 버튼을 추가한다. 클릭시, `this.handleDelete`를 호출하게 되고, `handleDelete()` 함수는 `this.props.employee` 레코드를 제공하면서 전달된 콜백을 호출할 수 있다.
 
+최상위 컴포넌트의 상태를 한 곳에서 관리하는 것이 가장 쉽다는 것을 알 수 있다. 컴포넌트 세부정보 (`this.props.onDelete(this.propsEmployee)`)를 사용하여 콜백을 호출하면 컴포넌트 간의 행동을 매우 쉽게 조정할 수 있다.
+
+`onDelete()` 함수를 `App.onDelete`의 맨 위로 추적하면 작동방법을 알 수 있다.
+
+```
+	onDelete(employee) {
+		client({method:'DELETE', path:employee._link.self.href}).done(response => {
+			this.loadFromServer(this.state.pageSize);
+		});
+	}
+```
+
+레코드를 삭제한 후에 적용되는 동작은 까다롭다. 동일한 페이지 크기를 적용하여 서버의 전체 데이터를 다시 로드하고 첫 페이지를 보여준다.
+
+만약 마지막 페이지에서 마지막 레코드를 지운다면 첫번째 페이지로 이동될 것이다.
+
+### Adjusting the page size
+Hypermedia가 실제로 빛나는 방식을 보는 한 가지 방법은 페이지 크기를 업데이트 하는 것이다. Spring Data REST는 페이지 크기에 따라 탐색 링크를 유동적으로 업데이트한다.
+
+`ElementsList.render`의 최상위에 다음 구성요소가 있다.<input ref="pageSize" defaultValue={this.props.pageSize} onInput={this.handleInput} />`
+
+* `ref="pageSize"` : this.ref.pageSize를 통해 해당 요소를 쉽게 가져올 수 있다.
+* `defaultValue` : state의 pageSize로 초기화한다.
+* `onInput` : 아래와 같이 핸들러를 등록한다.
+
+```
+	handleInput(e) {
+		e.preventDefault();
+		var pageSize = ReactDOM.findDOMNode(this.refs.pageSize).value;
+		if(/^[0-9]+$/.test(pageSize)) {
+			this.props.updatePageSize(pageSize);
+		} else {
+			ReactDOM.findDOMNode(this.refs.pageSize).value = pageSize.substring(0, pageSize.length - 1);
+		}
+	}
+```
+
+이것은 이벤트가 bubbling up하는 것을 중지한다. 다음 `<input>`의 `ref` 속성을 사용하여 `React`의 `findDOMNode()` 도우미 함수를 통해 DOM 노드를 찾고 해당 값을 추출한다. 입력이 숫자인지 확인하고, 숫자이면 콜백함수를 호출하여 App React 컴포넌트에 새로운 페이지 크기를 보낸다. 숫자가 아닌경우 입력한 문자가 입력에서 제거된다.
+
+### APP은 `updatePageSize()`를 얻을 때 무엇을 하는가?

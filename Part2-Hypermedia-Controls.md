@@ -302,3 +302,110 @@ Promises로 기억해야할 점은 then()함수가 다른 Promise든 상관없�
 		});
 	}
 ```
+onNavigate()는 App클래스 내에 정의된다. 그래서 상단 구성 요소에서 UI의 상태를 관리할 수 있다. onNavigate()를 `<EmployeeList />` React 구성 요소로 전달환 후 다음 핸들러는 일부 버튼을 클릭하여 처리하도록 코딩된다.
+
+```
+	handleNavFirst(e) {
+		e.preventDefault();
+		this.props.onNavigate(this.props.links.first.href);
+	}
+	
+	handleNavPrev(e) {
+		e.preventDefault();
+		this.props.onNavigate(this.props.links.prev.href);
+	}
+	
+	handleNavNext(e) {
+		e.preventDefault();
+		this.props.onNavigate(this.props.links.next.href);
+	}
+	
+	handleNavLast(e) {
+		e.preventDefault();
+		this.props.onNavigate(this.props.links.last.href);
+	}
+```
+위 코드는 EmployeeList 클래스 내부에 들어감.
+
+각 함수들은 기본 이벤트를 가로채고 bubbling up?을 막는다. 다음 적절한 하이퍼 미디어링크가 있는 onNavigate() 함수를 호출한다.
+
+```
+	render() {
+		var employees = this.props.employees.map(employee =>
+			<Employee key={employee._links.self.href} employee={employee} onDelete={this.props.onDelete}/>
+		);
+		
+		var navLinks = [];
+		if("first" in this.props.links){
+			navLinks.push(<button key="first" onClick={this.handleNavFirst}>&lt;&lt;</button>);
+		}
+		if("prev" in this.props.links){
+			navLinks.push(<button key="prev" onClick={this.handleNavPrev}>&lt;&lt;</button>);
+		}
+		if("next" in this.props.links){
+			navLinks.push(<button key="next" onClick={this.handleNavNext}>&lt;&lt;</button>);
+		}
+		if("last" in this.props.links){
+			navLinks.push(<button key="last" onClick={this.handleNavLast}>&lt;&lt;</button>);
+		}
+		return (
+				<div>
+					<table>
+						<input ref="pageSize" defaultValue={this.props.pageSize} onInput={this.handleInput} />
+						<tbody>
+							<tr>
+								<th>First Name</th>
+								<th>Last Name</th>
+								<th>Description</th>
+							</tr>
+							{employees}
+						</tbody>
+					</table>
+					<div>
+						{navLinks}
+					</div>
+				</div>
+		)
+	}
+```
+EmployeeList 클래스의 render()함수는 다음과 같이 바뀐다.
+
+앞서와 마찬가지로 `this.props.employees`를 `<Elements />` 구성 요소의 배열로 변형한다. 다음 HTML 버튼 배열인 `navLink` 배열을 구성한다.
+
+React는 XML을 기반으로해서 <button> 요소 안에 "<"를 넣을 수 없다. 대신 인코딩된 버전을 이용해야 한다.
+
+그리고 `{navLink}`가 HTML의 맨 아래 삽입된 것을 볼 수 있다.
+
+### Deleting existing records
+
+지우는 것은 더 쉽다. HAL-based record를 보유하고 자체 링크에 DELETE를 적용한다.
+
+```
+class Employee extends React.Component {
+	
+	constructor(props) {
+		super(props);
+		this.handleDelete = this.handleDelete.bind(this);
+	}
+	
+	handleDelete() {
+		this.props.onDelete(this.props.employee);
+	}
+	
+	render() {
+		return (
+				<tr>
+					<td>{this.props.employee.firstName}</td>
+					<td>{this.props.employee.lastName}</td>
+					<td>{this.props.employee.description}</td>
+					<td>
+						<button onClick={this.handleDelete}>Delete</button>
+					</td>
+				</tr>
+		)
+	}
+	
+}
+```
+테이블 tr의 마지막에 Delete 버튼을 추가한다. 클릭시, `this.handleDelete`를 호출하게 되고, `handleDelete()` 함수는 `this.props.employee` 레코드를 제공하면서 전달된 콜백을 호출할 수 있다.
+

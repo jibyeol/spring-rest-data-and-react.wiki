@@ -57,12 +57,12 @@ collection(수집) resource가 아닌 invidual(개별) resource를 가져올 때
 				return employeeCollection;
 			});
 		}).then(employeeCollection => {
-			return employeeCollection.entity._embedded.employees.map(employee => {
+			return employeeCollection.entity._embedded.employees.map(employee => 
 				client({
 					method : 'GET',
 					path : employee._links.self.href
 				})
-			});
+			);
 		}).then(employeePromises => {
 			return when.all(employeePromises);
 		}).done(employees => {
@@ -80,5 +80,66 @@ collection(수집) resource가 아닌 invidual(개별) resource를 가져올 때
 2. `then(employeeCollection => ... )` : JSON 스키마 데이터를 가져오기위한 호출을 작성 `<App />` 구성 요소에 메타 데이터 및 탐색 링크를 저장하기 위한 하위 절이 있다.
 3. 이 내장된 약속은 employeeCollection을 리턴한다. 이렇게하면 콜렉션을 다음 호출로 전달할 수 있으며 그 과정에서 메타 데이터를 가져올 수 있다. 
 두번째 `(employeeCollection => ... )` : 직원 컬렉션을 각 개별 리소스를 가져오는 GET 약속 배열로 변환한다. 이것이 각 employee에 대해 ETag 헤더를 가져오는 데 필요한 것이다.
-4. `then(employeePromises => ... )` : GET 약속의 배열을 취하여 모든 GET 약속이 해결될 때 해결되는 `when.all()`을 사용하여 약속을 단일 약속으로 병합한다.
+4. `then(employeePromises => ... )` : GET promises의 배열을 갖고 모든 GET promises이 해결될 때 `when.all()`을 사용하여 single
+ promise를 병합한다.
 5. `loadFromServer()` : 이 데이터 병합을 사용하여 UI 상태가 업데이트 된 `done(employees => ... )`으로 마무리한다.
+
+이 체인은 다른 장소에서도 구현된다. 다른 페이지로 이동하는데 사용되는 `onNavigate()`가 개별  리소스를 가져오도록 업데이트 되었다. 
+
+### Updating existing resources
+
+이 섹션에서는 UpdateDialogReact 구성요소를 추가하여 기존 employee를 편집한다.
+
+```
+class UpdateDialog extends React.Component {
+	
+	constructor(props) {
+		super(props);
+		this.handleSubmit = this.handleSubmit.bind(this);
+	}
+	
+	handleSubmit(e) {
+		e.preventDefault();
+		var updateEmployee = {};
+		this.props.attributes.forEach(attribute => {
+			updatedEmployee[attribute] = ReactDOM.findDOMNode(this.refs[attribute]).value.trim();
+		});
+		this.props.onUpdate(this.props.employee, updatedEmployee);
+		window.location = "#";
+	}
+	
+	render() {
+		var inputs = this.props.attributes.map(attribute =>
+				<p key={this.employee.entity[attribute]}>
+					<input type="text"placeholder={attribute}
+						defaultValue={this.props.employee.entity[attribute]}
+						ref={attribute} className="field" />
+				</p>
+		)
+		
+		var dialogId = "updateEmployee-" + this.props.employee.entity._links.self.href;
+		
+		return (
+				<div key={this.props.employee.entity._links.self.href}>
+					<a href={"#" + dialogId}>Update</a>
+					<div id={dialogId} className="modalDialog">
+						<div>
+							<a href="#" title="Close" className="close">X</a>
+							<h2>Update an employee</h2>
+							<form>
+								{inputs}
+								<button onClick={this.handleSubmit}>Update</button>
+							</form>
+						</div>
+					</div>
+				</div>
+		);
+	}
+	
+}
+```
+
+새 컴포넌트는 `handleSubmit()` 함수와 `render()` 함수가 있으며 <CreateDialog /> 구성요소와 유사하다.
+
+### Rendering
+
